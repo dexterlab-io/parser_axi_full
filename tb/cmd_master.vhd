@@ -87,7 +87,7 @@ begin
     -- Uscite inattive (safe defaults)
     --------------------------------------------------------------------
 
-	cmd_valid				<= '1' when s_active = '1' else '0';
+	cmd_valid				<= '0'; --'1' when s_active = '1' else '0';
 
 	cmd.cmd_write			<= '0';
 	cmd.cmd_burst			<= '0';
@@ -106,6 +106,7 @@ begin
 	cmd.cmd_lock			<= '0';
 	cmd.cmd_cache			<= (others => '0');
 	cmd.cmd_qos				<= (others => '0');
+	cmd.cmd_region			<= (others => '0');
 	cmd.cmd_err_code		<= (others => '0');
 
 

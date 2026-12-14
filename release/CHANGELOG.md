@@ -6,6 +6,164 @@ Entries are listed from newest to oldest.
 
 ---
 
+# [1.3.0] - 2026-12-12
+
+## Added
+
+### AXI REGION Support
+
+Added complete support for:
+
+```text
+AWREGION
+ARREGION
+```
+
+Region information is now propagated from the DexterLab command interface to the AXI4 bus interface.
+
+The backend preserves REGION attributes for both write and read transactions.
+
+This enables interoperability with REGION-aware AXI interconnects, bridges, and peripheral architectures.
+
+---
+
+### REGION Attribute Mapping
+
+Added protocol-attribute propagation for:
+
+```text
+cmd_region
+        |
+        v
+AWREGION
+
+ARREGION
+```
+
+The AXI-FULL backend now provides complete support for REGION-aware AXI4 systems.
+
+---
+
+## Changed
+
+### Protocol Attribute Handling
+
+Extended AXI attribute propagation to include:
+
+```text
+AWREGION
+ARREGION
+```
+
+alongside existing protocol attributes:
+
+```text
+AWPROT
+ARPROT
+
+AWCACHE
+ARCACHE
+
+AWQOS
+ARQOS
+```
+
+---
+
+### Command Mapping Documentation
+
+Updated the protocol mapping model to document REGION propagation through:
+
+```text
+cmd_region
+```
+
+and its relationship with:
+
+```text
+AWREGION
+ARREGION
+```
+
+---
+
+### Documentation
+
+Updated documentation to reflect complete REGION support.
+
+Updated documents include:
+
+```text
+README.md
+
+DexterLab AXI-FULL Backend.md
+
+DexterLab AXI-FULL Architecture.md
+
+DexterLab AXI-FULL Command Mapping.md
+
+DexterLab AXI-FULL Error Model.md
+
+DexterLab AXI-FULL Integration Guide.md
+
+DexterLab AXI-FULL Timing Specification.md
+```
+
+---
+
+### Compatibility
+
+Updated compatibility references for:
+
+```text
+DexterLab Parser v1.3.0
+```
+
+---
+
+## Validation
+
+Validated through:
+
+- GHDL simulation
+- Vivado / XSIM simulation
+- READ transactions
+- WRITE transactions
+- INCR burst operations
+- WRAP burst operations
+- FIFO transactions
+- WSTRB propagation tests
+- AWREGION propagation tests
+- ARREGION propagation tests
+- Parser integration tests
+- Error propagation tests
+
+---
+
+## Compatibility
+
+Compatible with:
+
+```text
+DexterLab Parser v1.3.0
+```
+
+No command-file migration required.
+
+No HDL integration changes required.
+
+Existing command files remain fully compatible.
+
+---
+
+## Notes
+
+This release expands AXI4 protocol coverage through complete support for AXI REGION attributes.
+
+Existing designs and integrations remain fully backward compatible.
+
+---
+
 # [1.2.0] - 2026-11-16
 
 ## Changed

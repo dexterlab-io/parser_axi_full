@@ -1,6 +1,6 @@
 # DexterLab AXI-FULL Error Model
 
-(Version 1.2.0)
+(Version 1.3.0)
 
 This document defines the error model implemented by the DexterLab AXI-FULL backend.
 
@@ -52,6 +52,8 @@ Error detection may originate from:
 Parser Validation
 
 Backend Validation
+
+Attribute Validation
 
 Backend Execution
 

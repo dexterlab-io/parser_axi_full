@@ -43,6 +43,7 @@ entity axi_full_monitor is
         awcache  : in std_logic_vector(3 downto 0);
         awprot   : in std_logic_vector(2 downto 0);
         awqos    : in std_logic_vector(3 downto 0);
+        awregion : in std_logic_vector(3 downto 0);
 
         ------------------------------------------------------------------
         -- WRITE DATA CHANNEL
@@ -75,6 +76,7 @@ entity axi_full_monitor is
         arcache  : in std_logic_vector(3 downto 0);
         arprot   : in std_logic_vector(2 downto 0);
         arqos    : in std_logic_vector(3 downto 0);
+        arregion : in std_logic_vector(3 downto 0);
 
         ------------------------------------------------------------------
         -- READ DATA CHANNEL

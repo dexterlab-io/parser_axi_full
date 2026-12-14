@@ -1,6 +1,6 @@
 # DexterLab AXI-FULL Backend Documentation
 
-Version: 1.2.0
+Version: 1.3.0
 
 Directory:
 
@@ -57,8 +57,11 @@ Topics include:
 - Interface model
 - Response generation
 - Error handling
+- AWREGION propagation
+- ARREGION propagation
 - Simulation support
 - Integration overview
+
 
 ---
 
@@ -119,6 +122,7 @@ Topics include:
 - Protocol attribute mapping
 - AXI response mapping
 - Command completion model
+- REGION attribute propagation
 
 ---
 
@@ -247,6 +251,10 @@ Response Generation
 
 Error Propagation
 
+AWREGION propagation
+
+ARREGION propagation
+
 Parser Integration
 
 Arbiter Integration
@@ -322,7 +330,7 @@ Documents reference related material to simplify navigation.
 
 ### Consistent
 
-Terminology follows the DexterLab v1.1.0 architecture and AXI-FULL Backend v1.2.0 implementation.
+Terminology follows the DexterLab v1.3.0 architecture and AXI-FULL Backend v1.3.0 implementation.
 
 ---
 
@@ -381,6 +389,10 @@ Timing Rules
 
 Handshake Behavior
 
+Optional AXI Signal Support
+
+REGION Propagation
+
 Error Handling
 
 System Integration
@@ -393,9 +405,9 @@ Verification Flow
 The documentation is aligned with:
 
 ```text
-DexterLab Parser v1.1.0
+DexterLab Parser v1.3.0
 
-AXI-FULL Backend v1.2.0
+AXI-FULL Backend v1.3.0
 ```
 
 and serves as the primary reference for understanding, integrating, simulating, validating, and extending the AXI-FULL backend.

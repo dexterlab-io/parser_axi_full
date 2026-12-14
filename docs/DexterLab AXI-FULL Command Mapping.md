@@ -1,6 +1,6 @@
 # DexterLab AXI-FULL Command Mapping
 
-Version: 1.2.0
+Version: 1.3.0
 
 This document describes how protocol-independent DexterLab commands are translated into AXI4-compliant transactions by the AXI-FULL backend.
 
@@ -76,6 +76,7 @@ cmd_size
 cmd_prot
 cmd_cache
 cmd_qos
+cmd_region
 
 cmd_lock
 ```
@@ -520,6 +521,21 @@ ARQOS
 
 Backend implementation may choose to ignore unsupported optional fields.
 
+## Region Attributes
+
+```text
+cmd_region
+           |
+           v
+AWREGION
+
+ARREGION
+```
+
+The AXI-FULL backend propagates region information directly to the AXI bus.
+
+Region values are preserved throughout transaction execution and can be used by REGION-aware AXI interconnects or slave devices.
+
 ---
 
 # 16. ID Mapping
@@ -739,6 +755,8 @@ WRAP Bursts
 
 WSTRB Propagation
 
+REGION Propagation
+
 Protocol Attributes
 
 Response Handling
@@ -748,7 +766,7 @@ Command Completion
 
 while preserving the protocol-independent command semantics defined by the DexterLab architecture.
 
-The backend therefore acts as the AXI4 execution layer of the DexterLab command ecosystem.
+The backend therefore acts as the AXI4 execution layer of the DexterLab command ecosystem, including support for AXI optional attributes such as AWREGION and ARREGION.
 
 ---
 

@@ -1,6 +1,6 @@
 # DexterLab AXI-FULL Architecture
 
-(Version 1.2.0)
+(Version 1.3.0)
 
 This document describes the internal architecture of the DexterLab AXI-FULL backend.
 
@@ -13,6 +13,8 @@ The backend implements:
 - WRAP bursts
 - FIFO transactions
 - WSTRB propagation
+- AWREGION propagation
+- ARREGION propagation
 - AXI response handling
 - Command completion reporting
 
@@ -133,6 +135,8 @@ Lock information
 Protocol attributes
 ```
 
+Protocol attributes include PROT, CACHE, QOS and REGION information which are propagated to the corresponding AXI signals when supported.
+
 ---
 
 ## Response Control Interface
@@ -227,6 +231,8 @@ Responsibilities:
 - Determine execution mode
 - Decode command attributes
 - Configure burst parameters
+- Configure protocol attributes
+- Configure REGION information
 - Select read/write path
 - Initialize execution context
 - Control transaction sequencing
@@ -338,6 +344,8 @@ Responsibilities:
 ```text
 AWVALID / AWREADY
 
+AWREGION propagation
+
 WVALID / WREADY
 
 WLAST generation
@@ -345,6 +353,7 @@ WLAST generation
 BVALID / BREADY
 
 BRESP decoding
+
 ```
 
 Supported features:
@@ -385,6 +394,8 @@ Responsibilities:
 
 ```text
 ARVALID / ARREADY
+
+ARREGION propagation
 
 RVALID / RREADY
 
@@ -611,6 +622,8 @@ Address Incrementer
 Wrap Address Generator
 
 Response Formatter
+
+Protocol Attribute Registers
 ```
 
 All externally visible outputs are registered to ensure:
@@ -744,11 +757,12 @@ and provides:
 - Multi-beat burst support
 - Wrap addressing support
 - FIFO transaction support
+- AWREGION and ARREGION propagation
 - AXI protocol compliance
 - Unified response generation
 - Standardized command completion through `rsp_end_cmd`
 
-making it suitable for verification, simulation, integration, and future system expansion.
+making it suitable for verification, simulation, integration, future system expansion, and complete AXI4 protocol validation including REGION-aware systems.
 
 ---
 

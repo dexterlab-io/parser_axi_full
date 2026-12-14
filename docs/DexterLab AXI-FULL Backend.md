@@ -1,6 +1,6 @@
 # DexterLab AXI-FULL Backend
 
-(Version 1.2.0)
+(Version 1.3.0)
 
 This document provides a high-level overview of the DexterLab AXI-FULL backend.
 
@@ -13,6 +13,8 @@ It serves as the protocol execution layer of the AXI-FULL variant and provides s
 - FIFO transactions
 - WRAP transactions
 - WSTRB propagation
+- AWREGION propagation
+- ARREGION propagation
 - AXI response handling
 - Deterministic command completion
 
@@ -171,6 +173,10 @@ WRAP Bursts
 
 Byte Enables (WSTRB)
 
+AWREGION
+
+ARREGION
+
 Read Responses
 
 Write Responses
@@ -210,140 +216,144 @@ Addr
 Addr + Size
 
 Addr + 2*Size
-*``
+```
 
 ---
 
 ## FIFO
 
-Address remains *onstant for all beats.
+Address remains constant for all beats.
 
 Example:
 
-*``text
+```text
 Addr
 
-*ddr
+Addr
 
 Addr
 ```
 
 ---
 
-## WR*P
+## WRAP
 
-Address wraps inside a defined *ddress*boundary according*to AXI4 rules.
+Address wraps inside a defined address boundary according to AXI4 rules.
 
-Wrap*legality is validated by the comma*d*layer.
+Wrap legality is validated by the command layer.
 
-Wrap address generation is*implemented by the backend.
-
----
-
-* 6. Interfaces
-
-The AXI-FULL backe*d communicates through the standar* DexterLab interfaces.
+Wrap address generation is implemented by the backend.
 
 ---
 
-## Co*mand Interface
+# 6. Interfaces
 
-Commands are recei*ed through:
+The AXI-FULL backend communicates through the standard DexterLab interfaces.
+
+---
+
+## Command Interface
+
+Commands are received through:
 
 ```text
 t_cmd_out
-```*
-Examples*
+```
+
+Examples:
 
 ```text
 Address
 
-*ength
+Length
 
 Burst Type
 
 Write Data
 
-WST*B
+WSTRB
 
 Protocol Attributes
 
-Command ID*
+Command ID
+
 cmd_lock
-*``
+```
 
 ---
 
-## Response Control Inter*ace*
-Response acceptance is controlled*through:
+## Response Control Interface
+
+Response acceptance is controlled through:
 
 ```text
 t_rsp_out
 ```
 
-i*cluding:
+including:
 
-*``text
+```text
 rsp_ready
 
 rsp_err_ready
-*``
+```
 
 ---
 
 ## Response Interface
 
-Ex*cution results are generated throu*h:
+Execution results are generated through:
 
 ```text
 t_rsp_in
-*``
+```
 
 including:
 
 ```text
 rsp_valid
-*rsp_data
+rsp_data
 
 rsp_last
 
-rsp*err_valid
+rsp_err_valid
 
 rsp_err_code
 
-rsp_err_a*dr*
+rsp_err_addr
 rsp_err_beat
 
 rsp_err_id
 
-*sp_end_cmd
+rsp_end_cmd
 ```
 
 ---
 
-# 7* Command Execution Model
+# 7. Command Execution Model
 
-The AXI-*ULL backend follows the standard D*xterLab execution sequence.
+The AXI-FULL backend follows the standard DexterLab execution sequence.
 
-```te*t
+```text
 Command Reception
           |
-  *       v
+          v
 Execution Configuration
- *        |
-          v
-AXI Transact*on Generation
           |
-        * v
-Response Processing
-          |*          v
-Response Publication
- *        |
           v
-Command Comp*etion
+AXI Transaction Generation
+          |
+          v
+Response Processing
+          |
+          v
+Response Publication
+          |
+          v
+Command Completion
 ```
 
-Completion occurs throu*h:
+Completion occurs through:
 
 ```text
 rsp_end_cmd
@@ -351,35 +361,38 @@ rsp_end_cmd
 
 ---
 
-* 8. AXI Channel Support
+# 8. AXI Channel Support
 
-The backe*d implements*all five AXI channels.
+The backend implements all five AXI channels.
 
 ---
 
-*# Write Address Channel
+## Write Address Channel
 
 ```text
-A*VALID*
+AWVALID
 AWREADY
 
-AWADDR*
+AWADDR
 AWLEN
 
 AWSIZE
 
-AWBURST*```
+AWREGION
+
+AWBURST
+```
 
 ---
 
 ## Write Data Channel
 
-`*`*ext
+```text
 WVALID
 
 WREADY
 
-WDATA*
+WDATA
 WSTRB
 
 WLAST
@@ -387,10 +400,11 @@ WLAST
 
 ---
 
-*# Write Response Channel
+## Write Response Channel
 
 ```text
-*VALID*
+BVALID
+
 BREADY
 
 BRESP
@@ -398,268 +412,288 @@ BRESP
 
 ---
 
-*# Read Address Channel
+## Read Address Channel
 
 ```text
-AR*ALID*
+ARVALID
 ARREADY
 
 ARADDR
 
 ARLEN
 
-*RSIZE
+ARSIZE
+
+ARREGION
 
 ARBURST
 ```
 
 ---
 
-*# Read Data Channel
+## Read Data Channel
 
 ```text
-RVALI**
+RVALID
+
 RREADY
 
 RDATA
 
-R*ESP
+RRESP
 
 RLAST
 ```
 
 ---
 
-# 9. Response*Model
+# 9. Response Model
 
-The backend*converts AXI responses into standa*dized DexterLab responses.
+The backend converts AXI responses into standardized DexterLab responses.
 
-Suppor*ed*AXI responses:
+Supported AXI responses:
 
 ```text
-OKAY*
+OKAY
+
 EXOKAY
 
-SLV*RR
+SLVERR
 
 DECERR
 ```
 
-The Response Handl*r:
+The Response Handler:
 
-- Decodes AXI*responses
--*Generates DexterLab responses
-- Re*orts errors
-- Generates*command completion
+- Decodes AXI responses
+- Generates DexterLab responses
+- Reports errors
+- Generates command completion
 
-All responses *re delivered through:
+All responses are delivered through:
 
 ```text
-t_r*p_in
-``*
+t_rsp_in
+```
 
 ---
 
 # 10. Error Handling
 
-The*backend supports*deterministic error reporting.
+The backend supports deterministic error reporting.
 
-Er*or sources*include:
+Error sources include:
 
 ```text
-Alignment Viol*tions
+Alignment Violations
 
 Boundary Violations
 
-Burst *iolations
+Burst Violations
 
-*imeout Conditions
+Timeout Conditions
 
-Protocol Violat*ons
+Protocol Violations
 
 AXI Slave Errors
 ```
 
-Error*information is reported through:
+Error information is reported through:
 
-*``text
-rsp_err*valid
+```text
+rsp_err_valid
 
 rsp_err_code
 
 rsp_err_addr
-*rsp_err_beat
+
+rsp_err_beat
 
 rsp_err_id
 ```
 
-Deta*led definitions are documented in:*
+Detailed definitions are documented in:
+
 ```text
-*exterLab AXI-FULL Error Model.md*```
+DexterLab AXI-FULL Error Model.md
+```
 
 ---
 
-# 11. Locked*Command Support
+# 11. Locked Command Support
 
-The command inter*ace supports:
+The command interface supports:
 
 ```text
 cmd_lock
-``*
+```
 
-used for protected command seque*ces.
+used for protected command sequences.
 
 Important:
 
 ```text
-cmd_lock*does not modify AXI protocol behav*or.
+cmd_lock does not modify AXI protocol behavior.
 ```
 
-Ownership management is p*rformed by the Arbiter.
+Ownership management is performed by the Arbiter.
 
-The backe*d remains ownership-agnostic and e*ecutes transactions normally.
+The backend remains ownership-agnostic and executes transactions normally.
 
----*
+---
+
 # 12. Simulation Support
 
-Two sim*lation environments are provided.
-*---
+Two simulation environments are provided.
+
+---
 
 ## GHDL
 
 Provides:
 
 ```text
-F*st Simulation
+Fast Simulation
 
-Makefile Automation*
+Makefile Automation
+
 Waveform Generation
 
-Regression T*sting
+Regression Testing
 ```
 
 Documentation:
 
-```text*sim_ghdl.md
+```text
+sim_ghdl.md
 ```
 
 ---
 
-## Vivado / *SIM
+## Vivado / XSIM
 
 Provides:
 
 ```text
-Protocol-L*vel Debugging
+Protocol-Level Debugging
 
-Waveform Inspection*
+Waveform Inspection
+
 Interactive GUI Analysis
 
-AXI Cha*nel Verification
+AXI Channel Verification
 ```
 
-Documentatio*:
+Documentation:
 
 ```text
 sim_vivado.md
 ```
 
 ---
-*# 13. Integration Overview
 
-The ba*kend integrates into:
+# 13. Integration Overview
+
+The backend integrates into:
 
 ```text
-RAM*Systems
+RAM Systems
 
 Peripherals
 
-Verification*Environments
+Verification Environments
 
 AXI Interconnects
 
-S*C Architectures
+SoC Architectures
 ```
 
-Integration*requirements include:
+Integration requirements include:
 
-- Consisten* clock domain
-- Proper reset handl*ng
-- AX*-compliant slaves
-- Correct burst *upport
+- Consistent clock domain
+- Proper reset handling
+- AXI-compliant slaves
+- Correct burst support
+- Optional REGION support when used by the target system
 
-Detailed integration guide*ines are documented in:
+Detailed integration guidelines are documented in:
 
 ```text
-D*xterLab AXI-FULL Integration Guide*md
+DexterLab AXI-FULL Integration Guide.md
 ```
 
 ---
 
-# 14. Related Documen*ation
+# 14. Related Documentation
 
-This document is part of th* AXI-FULL backend documentation su*te.
+This document is part of the AXI-FULL backend documentation suite.
 
 Technical references:
 
-```tex*
-Dex*erLab AXI-FULL Architecture.md
+```text
+DexterLab AXI-FULL Architecture.md
 
-De*terLab AXI-FULL Architecture Diagr*ms.md
+DexterLab AXI-FULL Architecture Diagrams.md
 
-DexterLab AXI-FULL Command *apping.md
+DexterLab AXI-FULL Command Mapping.md
 
-DexterLab AXI-FULL Timi*g*Specification.md
+DexterLab AXI-FULL Timing Specification.md
 
-DexterLab AXI-FU*L Error Model.md
+DexterLab AXI-FULL Error Model.md
 
-DexterLab AXI-F*LL Integration Guide.md
+DexterLab AXI-FULL Integration Guide.md
 ```
 
-Core *exterLab references:
+Core DexterLab references:
 
 ```text
-Arch*tecture Overview
+Architecture Overview
 
-Command Interfac*
+Command Interface
 
 Command Flow
 
-Arbiter Specificat*on
+Arbiter Specification
 
-Design*Principles
+Design Principles
 
-Verification Methodolo*y
+Verification Methodology
 ```
 
 ---
 
 # 15. Summary
 
-The AXI*FULL*backend provides the AXI4 protocol*execution layer of the DexterLab e*osystem.
+The AXI-FULL backend provides the AXI4 protocol execution layer of the DexterLab ecosystem.
 
 It supports:
 
-```*ext
+```text
 Single Transfers
 
-IN*R Bursts
+INCR Bursts
 
-FIFO Transactions*
+FIFO Transactions
+
 WRAP Transactions
 
-WSTRB Propagat*on
+WSTRB Propagation
+
+AWREGION Propagation
+
+ARREGION Propagation
 
 AXI Response Handling
 
-Error*Reporting
+Error Reporting
 
 Command Completion
 ```
-*through*a deterministic,*synchronous, and standards*compliant implementation.
 
-The bac*end integrates*seamlessly with the DexterLab comm*nd architecture and is suitable fo* simulation* verification, integration, and fu*ure system*expansion.
+through a deterministic, synchronous, and standards-compliant implementation.
+
+The backend integrates seamlessly with the DexterLab command architecture and is suitable for simulation, verification, integration, future system expansion, and complete AXI4 protocol validation including REGION-aware systems.
 
 ---
 
-# End of Document*
+# End of Document

@@ -1,13 +1,13 @@
 # DexterLab AXI-FULL Backend
 
-Version: 1.2.0
+Version: 1.3.0
 
-Release Date: 2026-11-16
+Release Date: 2026-12-12
 
 Compatible With:
 
 ```text
-DexterLab Parser v1.1.0
+DexterLab Parser v1.3.0
 ```
 
 Status:
@@ -39,7 +39,11 @@ Supported features include:
 
 # Release Summary
 
-Version 1.2.0 aligns the AXI-FULL backend with the updated DexterLab v1.1.0 architecture and command interface.
+Version 1.3.0 extends AXI4 protocol coverage through complete AWREGION and ARREGION support.
+
+The AXI-FULL backend now propagates REGION information across write and read address transactions while preserving full compatibility with the DexterLab command architecture.
+
+This release maintains full AXI4 functionality and improves compliance with systems that make use of AXI REGION attributes.
 
 This release introduces interface-level updates required by the new parser and arbiter infrastructure while preserving AXI transaction behavior.
 
@@ -85,6 +89,18 @@ used for protected command sequences and arbiter ownership retention.
 
 ---
 
+## AXI REGION Support
+
+Added complete support for:
+
+AWREGION
+ARREGION
+
+Region information is now propagated from the DexterLab command interface to the AXI4 bus interface.
+
+This allows integration with REGION-aware AXI interconnects, bridges, and peripheral architectures.
+
+---
 ## Documentation Refresh
 
 Documentation structure updated to align with:
@@ -112,7 +128,7 @@ DexterLab Parser v1.1.0
 Recommended parser version:
 
 ```text
-v1.1.0 or later
+v1.3.0 or later
 ```
 
 ---
@@ -122,13 +138,13 @@ v1.1.0 or later
 Version:
 
 ```text
-1.1.0
+1.2.0
 ```
 
 Release Date:
 
 ```text
-2026-10-07
+2026-11-16
 ```
 
 Status:

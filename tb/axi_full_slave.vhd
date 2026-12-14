@@ -34,6 +34,7 @@ entity axi_full_slave is
         awcache  : in std_logic_vector(3 downto 0);
         awprot   : in std_logic_vector(2 downto 0);
         awqos    : in std_logic_vector(3 downto 0);
+        awregion : in std_logic_vector(3 downto 0);
 
         wvalid   : in  std_logic;
         wready   : out std_logic;
@@ -58,6 +59,7 @@ entity axi_full_slave is
         arcache  : in std_logic_vector(3 downto 0);
         arprot   : in std_logic_vector(2 downto 0);
         arqos    : in std_logic_vector(3 downto 0);
+        arregion : in std_logic_vector(3 downto 0);
 
         rvalid   : out std_logic;
         rready   : in  std_logic;

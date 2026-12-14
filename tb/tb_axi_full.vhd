@@ -54,6 +54,7 @@ architecture tb of tb_axi_full is
 		cmd_lock	=> '0',
 		cmd_cache	=> (others => '0'),
 		cmd_qos			=> (others => '0'),
+		cmd_region			=> (others => '0'),
 		cmd_err_code	=> (others => '0')
     );
 
@@ -96,6 +97,7 @@ architecture tb of tb_axi_full is
 		cmd_lock	=> '0',
 		cmd_cache	=> (others => '0'),
 		cmd_qos			=> (others => '0'),
+		cmd_region		=> (others => '0'),
 		cmd_err_code	=> (others => '0')
     );
 
@@ -142,6 +144,7 @@ architecture tb of tb_axi_full is
     signal s_awcache : std_logic_vector(3 downto 0);
     signal s_awprot  : std_logic_vector(2 downto 0);
     signal s_awqos   : std_logic_vector(3 downto 0);
+    signal s_awregion : std_logic_vector(3 downto 0);
 
     signal s_wvalid : std_logic;
     signal s_wready : std_logic;
@@ -166,6 +169,7 @@ architecture tb of tb_axi_full is
     signal s_arcache : std_logic_vector(3 downto 0);
     signal s_arprot  : std_logic_vector(2 downto 0);
     signal s_arqos   : std_logic_vector(3 downto 0);
+    signal s_arregion : std_logic_vector(3 downto 0);
 
     signal s_rvalid : std_logic;
     signal s_rready : std_logic;
@@ -289,6 +293,7 @@ begin
             awburst    => s_awburst,
             awsize     => s_awsize,
             awid       => s_awid,
+            awregion   => s_awregion,
 
             awlock     => s_awlock,
             awcache    => s_awcache,
@@ -313,6 +318,7 @@ begin
             arburst    => s_arburst,
             arsize     => s_arsize,
             arid       => s_arid,
+            arregion   => s_arregion,
 
             arlock     => s_arlock,
             arcache    => s_arcache,
@@ -343,6 +349,7 @@ begin
             awburst    => s_awburst,
             awsize     => s_awsize,
             awid       => s_awid,
+            awregion   => s_awregion,
 
             awlock     => s_awlock,
             awcache    => s_awcache,
@@ -367,6 +374,7 @@ begin
             arburst    => s_arburst,
             arsize     => s_arsize,
             arid       => s_arid,
+            arregion   => s_arregion,
 
             arlock     => s_arlock,
             arcache    => s_arcache,
@@ -397,6 +405,7 @@ begin
             awaddr     => s_awaddr,
             awlen      => s_awlen,
             awid       => s_awid,
+            awregion   => s_awregion,
 
             awlock     => s_awlock,
             awcache    => s_awcache,
@@ -419,6 +428,7 @@ begin
             araddr     => s_araddr,
             arlen      => s_arlen,
             arid       => s_arid,
+            arregion   => s_arregion,
 
             arlock     => s_arlock,
             arcache    => s_arcache,

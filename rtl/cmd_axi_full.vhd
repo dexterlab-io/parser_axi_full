@@ -25,8 +25,8 @@ entity cmd_axi_full is
         ----------------------------------------------------------------
         -- Clock & Reset
         ----------------------------------------------------------------
-        clk     : in  std_logic;
-        resetn  : in  std_logic;
+        clk      : in  std_logic;
+        resetn   : in  std_logic;
 
         ----------------------------------------------------------------
         -- Handshake + record comandi/risposte
@@ -41,63 +41,65 @@ entity cmd_axi_full is
         ----------------------------------------------------------------
         -- AXI WRITE ADDRESS CHANNEL (AW)
         ----------------------------------------------------------------
-        awvalid : out std_logic;
-        awready : in  std_logic;
-        awaddr  : out std_logic_vector(C_ADDR_WIDTH-1 downto 0);
-        awlen   : out std_logic_vector(7 downto 0);
-        awburst : out std_logic_vector(1 downto 0);
-        awsize  : out std_logic_vector(2 downto 0);
-        awid    : out std_logic_vector(C_ID_WIDTH-1 downto 0);
+        awvalid  : out std_logic;
+        awready  : in  std_logic;
+        awaddr   : out std_logic_vector(C_ADDR_WIDTH-1 downto 0);
+        awlen    : out std_logic_vector(7 downto 0);
+        awburst  : out std_logic_vector(1 downto 0);
+        awsize   : out std_logic_vector(2 downto 0);
+        awid     : out std_logic_vector(C_ID_WIDTH-1 downto 0);
+        awregion : out std_logic_vector(3 downto 0);
 
         -- Nuovi segnali AXI
-        awlock  : out std_logic;                       -- cmd_lock
-        awcache : out std_logic_vector(3 downto 0);    -- cmd_cache
-        awprot  : out std_logic_vector(2 downto 0);    -- cmd_prot
-        awqos   : out std_logic_vector(3 downto 0);    -- cmd_qos
+        awlock   : out std_logic;                       -- cmd_lock
+        awcache  : out std_logic_vector(3 downto 0);    -- cmd_cache
+        awprot   : out std_logic_vector(2 downto 0);    -- cmd_prot
+        awqos    : out std_logic_vector(3 downto 0);    -- cmd_qos
 
         ----------------------------------------------------------------
         -- AXI WRITE DATA CHANNEL (W)
         ----------------------------------------------------------------
-        wvalid : out std_logic;
-        wready : in  std_logic;
-        wdata  : out std_logic_vector(C_DATA_WIDTH-1 downto 0);
-        wstrb  : out std_logic_vector((C_DATA_WIDTH/8)-1 downto 0);
-        wlast  : out std_logic;
+        wvalid   : out std_logic;
+        wready   : in  std_logic;
+        wdata    : out std_logic_vector(C_DATA_WIDTH-1 downto 0);
+        wstrb    : out std_logic_vector((C_DATA_WIDTH/8)-1 downto 0);
+        wlast    : out std_logic;
 
         ----------------------------------------------------------------
         -- AXI WRITE RESPONSE CHANNEL (B)
         ----------------------------------------------------------------
-        bvalid : in  std_logic;
-        bready : out std_logic;
-        bresp  : in  std_logic_vector(1 downto 0);
-        bid    : in  std_logic_vector(C_ID_WIDTH-1 downto 0);
+        bvalid   : in  std_logic;
+        bready   : out std_logic;
+        bresp    : in  std_logic_vector(1 downto 0);
+        bid      : in  std_logic_vector(C_ID_WIDTH-1 downto 0);
 
         ----------------------------------------------------------------
         -- AXI READ ADDRESS CHANNEL (AR)
         ----------------------------------------------------------------
-        arvalid : out std_logic;
-        arready : in  std_logic;
-        araddr  : out std_logic_vector(C_ADDR_WIDTH-1 downto 0);
-        arlen   : out std_logic_vector(7 downto 0);
-        arburst : out std_logic_vector(1 downto 0);
-        arsize  : out std_logic_vector(2 downto 0);
-        arid    : out std_logic_vector(C_ID_WIDTH-1 downto 0);
+        arvalid  : out std_logic;
+        arready  : in  std_logic;
+        araddr   : out std_logic_vector(C_ADDR_WIDTH-1 downto 0);
+        arlen    : out std_logic_vector(7 downto 0);
+        arburst  : out std_logic_vector(1 downto 0);
+        arsize   : out std_logic_vector(2 downto 0);
+        arid     : out std_logic_vector(C_ID_WIDTH-1 downto 0);
+        arregion : out std_logic_vector(3 downto 0);
 
         -- Nuovi segnali AXI
-        arlock  : out std_logic;                       -- cmd_lock
-        arcache : out std_logic_vector(3 downto 0);    -- cmd_cache
-        arprot  : out std_logic_vector(2 downto 0);    -- cmd_prot
-        arqos   : out std_logic_vector(3 downto 0);    -- cmd_qos
+        arlock   : out std_logic;                       -- cmd_lock
+        arcache  : out std_logic_vector(3 downto 0);    -- cmd_cache
+        arprot   : out std_logic_vector(2 downto 0);    -- cmd_prot
+        arqos    : out std_logic_vector(3 downto 0);    -- cmd_qos
 
         ----------------------------------------------------------------
         -- AXI READ DATA CHANNEL (R)
         ----------------------------------------------------------------
-        rvalid : in  std_logic;
-        rready : out std_logic;
-        rdata  : in  std_logic_vector(C_DATA_WIDTH-1 downto 0);
-        rlast  : in  std_logic;
-        rresp  : in  std_logic_vector(1 downto 0);
-        rid    : in  std_logic_vector(C_ID_WIDTH-1 downto 0)
+        rvalid   : in  std_logic;
+        rready   : out std_logic;
+        rdata    : in  std_logic_vector(C_DATA_WIDTH-1 downto 0);
+        rlast    : in  std_logic;
+        rresp    : in  std_logic_vector(1 downto 0);
+        rid      : in  std_logic_vector(C_ID_WIDTH-1 downto 0)
     );
 end entity cmd_axi_full;
 
@@ -547,9 +549,13 @@ begin
 			s_rd_id    <= (others => '0');
 
 			----------------------------------------------------------------
-			-- Reset indice WRITE (separato)
+			-- Reset canale WRITE
 			----------------------------------------------------------------
+
 			s_w_index <= 0;
+			s_wdata_cur <= (others => '0');
+			s_wstrb_cur <= (others => '0');
+			s_wlast_reg <= '0';
 
 		elsif rising_edge(clk) then
 
@@ -584,6 +590,19 @@ begin
 					s_data_cur     <= cmd.cmd_data(0);
 					s_burst_index  <= 0;
 					s_w_index      <= 0;
+
+					----------------------------------------------------------------
+					-- Preload primo beat WRITE
+					----------------------------------------------------------------
+
+					s_wdata_cur <= cmd.cmd_data(0);
+					s_wstrb_cur <= cmd.cmd_wstrb;
+
+					if v_len = 1 then
+						s_wlast_reg <= '1';
+					else
+						s_wlast_reg <= '0';
+					end if;
 
 					----------------------------------------------------------------
 					-- Decodifica tipo burst
@@ -690,17 +709,38 @@ begin
 			end if;
 
 			--------------------------------------------------------------------
-			-- Gestione indice burst lato WRITE (timeout-aware)
-			-- Usa s_wready_eff (WREADY reale o sintetico)
+			-- WRITE channel
+			-- indice + dato + strb + last
 			--------------------------------------------------------------------
-			if state_current = wr_w and s_wready_eff = '1' then
-				if s_burst_len_cur > 1 then
-					if s_w_index < s_burst_len_cur - 1 then
-						s_w_index <= s_w_index + 1;
-					end if;
-				end if;
-			end if;
 
+			if state_current = wr_w and
+			s_wvalid_reg = '1' and
+			s_wready_eff = '1' then
+
+				if s_w_index < s_burst_len_cur - 1 then
+
+					s_w_index <= s_w_index + 1;
+
+					s_wdata_cur <= cmd.cmd_data(s_w_index + 1);
+
+					s_wstrb_cur <= cmd.cmd_wstrb;
+
+					if (s_w_index + 1) = (s_burst_len_cur - 1) then
+						s_wlast_reg <= '1';
+					else
+						s_wlast_reg <= '0';
+					end if;
+
+				else
+
+					------------------------------------------------
+					-- Ultimo beat consumato
+					------------------------------------------------
+					s_wlast_reg <= '0';
+
+				end if;
+
+			end if;
 			----------------------------------------------------------------
 			-- Registri dati di ritorno (solo READ)
 			-- Caso normale + caso timeout (beat sintetico con dati nulli)
@@ -750,7 +790,7 @@ fsm_comb_proc : process(
     s_rready,
     s_rlast_eff,
     s_timeout,
-    s_timeout_index,
+    rresp,
     s_burst_index
 )
 begin
@@ -823,23 +863,33 @@ begin
         ----------------------------------------------------------------
         -- READ DATA (timeout-aware + index freeze)
         ----------------------------------------------------------------
-        when rd_r =>
-            if s_rvalid_eff = '1' and s_rready = '1' then
+	when rd_r =>
 
-                -- Caso normale: usa s_burst_index
-                if s_timeout = '0' then
-                    if s_rlast_eff = '1' and s_burst_index = s_burst_len_cur - 1 then
-                        state_next <= rd_resp;
-                    end if;
+		if s_rvalid_eff = '1' and
+		s_rready     = '1' then
 
-                -- Caso timeout: usa s_timeout_index (indice congelato)
-                else
-                    if s_rlast_eff = '1' and s_timeout_index = s_burst_len_cur - 1 then
-                        state_next <= rd_resp;
-                    end if;
-                end if;
+			--------------------------------------------------
+			-- ERROR TERMINATION
+			--------------------------------------------------
+			if s_timeout = '1' then
 
-            end if;
+				state_next <= rd_resp;
+
+			elsif rresp /= "00" then
+
+				state_next <= rd_resp;
+
+			--------------------------------------------------
+			-- NORMAL BURST COMPLETION
+			--------------------------------------------------
+			elsif s_rlast_eff = '1' and
+				s_burst_index = s_burst_len_cur - 1 then
+
+				state_next <= rd_resp;
+
+			end if;
+
+		end if;
 
         ----------------------------------------------------------------
         -- READ RESPONSE
@@ -869,82 +919,45 @@ end process;
 	--------------------------------------------------------------------
 	axi_w_proc : process(clk, resetn)
 	begin
+
 		if resetn = '0' then
+
 			s_wvalid_reg <= '0';
-			s_wlast_reg  <= '0';
-			s_wdata_cur  <= (others => '0');
-			s_wstrb_cur  <= (others => '0');
 
 		elsif rising_edge(clk) then
 
+			------------------------------------------------
+			-- Avvio canale W
+			------------------------------------------------
 			if state_current = wr_w then
 
-				----------------------------------------------------------------
-				-- Primo beat: aspetta AWREADY
-				----------------------------------------------------------------
 				if s_wvalid_reg = '0' then
-					if awready = '1' then
 
-						-- Dato iniziale: usa s_w_index = 0
-						s_wdata_cur  <= cmd.cmd_data(s_w_index);
-						s_wstrb_cur  <= cmd.cmd_wstrb;
-						s_wvalid_reg <= '1';
+					s_wvalid_reg <= '1';
 
-						-- LAST se burst_len = 1 e s_w_index = 0
-						if s_burst_len_cur = 1 then
-							s_wlast_reg <= '1';
-						else
-							s_wlast_reg <= '0';
-						end if;
-					end if;
+				elsif s_wvalid_reg = '1' and
+					s_wready_eff = '1' and
+					s_w_index = s_burst_len_cur - 1 then
 
-				----------------------------------------------------------------
-				-- Beat successivi (timeout-aware: usa s_wready_eff)
-				----------------------------------------------------------------
-				elsif s_wvalid_reg = '1' and s_wready_eff = '1' then
-
-					-- Se non siamo oltre l’ultimo indice, emetti il beat corrente
-					if s_w_index < s_burst_len_cur then
-
-						s_wdata_cur <= cmd.cmd_data(s_w_index);
-						s_wstrb_cur <= cmd.cmd_wstrb;
-
-						-- LAST quando s_w_index = burst_len_cur - 1
-						if s_w_index = s_burst_len_cur - 1 then
-							s_wlast_reg <= '1';
-						else
-							s_wlast_reg <= '0';
-						end if;
-
-						-- Quando abbiamo appena emesso l’ultimo beat, chiudi
-						if s_w_index = s_burst_len_cur - 1 then
-							-- il prossimo ciclo, fuori da wr_w o con wready, spegnerà valid
-							null;
-						end if;
-
-					else
-						-- Safety: oltre il burst → chiudi
-						s_wvalid_reg <= '0';
-						s_wlast_reg  <= '0';
-						s_wstrb_cur  <= (others => '0');
-					end if;
+					------------------------------------------------
+					-- Ultimo beat consumato
+					------------------------------------------------
+					s_wvalid_reg <= '0';
 
 				end if;
 
 			else
-				----------------------------------------------------------------
-				-- Fuori da wr_w: chiudi eventuali segnali pendenti
-				----------------------------------------------------------------
-				if s_wvalid_reg = '1' and s_wready_eff = '1' then
-					s_wvalid_reg <= '0';
-					s_wlast_reg  <= '0';
-					s_wstrb_cur  <= (others => '0');
-				end if;
+
+				------------------------------------------------
+				-- Fuori da wr_w
+				------------------------------------------------
+				s_wvalid_reg <= '0';
+
 			end if;
 
 		end if;
-	end process;
 
+	end process;
 
 
 
@@ -1105,11 +1118,14 @@ end process;
 	awcache <= cmd.cmd_cache;
 	awprot  <= cmd.cmd_prot;
 	awqos   <= cmd.cmd_qos;
+	awregion <= cmd.cmd_region;
+
 
 	arlock  <= cmd.cmd_lock;
 	arcache <= cmd.cmd_cache;
 	arprot  <= cmd.cmd_prot;
 	arqos   <= cmd.cmd_qos;
+	arregion <= cmd.cmd_region;
 
 	--------------------------------------------------------------------
 	-- Uscite canale W
